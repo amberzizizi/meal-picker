@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#3E7657">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="今天吃什么">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>减脂随机搭配</title>
+  <style>
+    :root{
+      --bg:#f4f6f1;--card:#ffffff;--text:#1f241f;--sub:#747b74;
+      --line:#e2e7e2;--accent:#3e7657;--accent-soft:#eaf3ed;
+      --danger:#a64848;--shadow:0 8px 24px rgba(27,40,32,.06)
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text)}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+      padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    }
+    .app{max-width:720px;margin:0 auto;padding:18px 14px 36px}
+    h1{margin:2px 0 5px;font-size:27px;letter-spacing:.2px}
+    .lead{margin:0;color:var(--sub);font-size:13px;line-height:1.55}
+    .hero-actions{display:flex;gap:9px;margin:15px 0 14px;flex-wrap:wrap}
+    button,input{font:inherit}
+    button{cursor:pointer;min-height:44px}
+    .primary{flex:1 1 180px;border:0;border-radius:14px;padding:11px 15px;background:var(--accent);color:#fff;font-weight:750}
+    .secondary{border:1px solid var(--line);border-radius:14px;padding:10px 13px;background:var(--card);color:var(--text)}
+    .tabs{display:flex;gap:7px;margin-bottom:12px;overflow:auto;padding-bottom:2px}
+    .tab{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 15px;color:var(--text)}
+    .tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .panel{display:none}
+    .panel.active{display:block}
+    .summary{
+      background:var(--accent-soft);border:1px solid #d8e8dc;border-radius:16px;
+      padding:13px 14px;margin-bottom:12px;line-height:1.65;font-size:14px
+    }
+    .summary-title{font-size:12px;color:var(--sub);margin-bottom:4px}
+    .section{
+      background:var(--card);border:1px solid var(--line);border-radius:18px;
+      padding:14px;margin-bottom:11px;box-shadow:var(--shadow)
+    }
+    .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .section-title{font-size:16px;font-weight:800}
+    .section-note{font-size:11px;color:var(--sub);margin-top:2px}
+    .draw-btn{border:1px solid var(--line);background:#f8f9f7;border-radius:11px;padding:7px 10px;min-height:38px;color:#4d554e;font-size:12px}
+    .pool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .food{
+      position:relative;border:1px solid var(--line);border-radius:13px;
+      background:#fbfcfa;padding:10px 30px 9px 10px;min-width:0;
+      transition:transform .16s ease,border-color .16s ease,background .16s ease
+    }
+    .food.selected{background:var(--accent-soft);border-color:var(--accent);transform:translateY(-2px)}
+    .food.selected .food-name:before{content:"✓ ";color:var(--accent)}
+    .food-name{font-size:14px;font-weight:740;overflow-wrap:anywhere}
+    .food-gram{font-size:11px;color:var(--sub);margin-top:3px}
+    .delete{
+      position:absolute;right:5px;top:5px;width:28px;height:28px;min-height:28px;
+      border:0;background:transparent;color:#9da39e;border-radius:8px;font-size:18px;line-height:1
+    }
+    .add{display:grid;grid-template-columns:minmax(0,1fr) 112px auto;gap:7px;margin-top:10px}
+    .add input{
+      min-width:0;border:1px solid var(--line);border-radius:11px;padding:9px 10px;
+      min-height:44px;background:#fff;color:var(--text);font-size:16px
+    }
+    .add-btn{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:11px;padding:8px 11px;font-weight:700}
+    .empty{color:var(--sub);font-size:12px;padding:4px}
+    .tools{
+      margin-top:15px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px
+    }
+    .tools-title{font-size:13px;font-weight:800;margin-bottom:9px}
+    .tools-row{display:flex;gap:8px;flex-wrap:wrap}
+    .tool-btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 11px;color:#4d554e;font-size:12px}
+    .danger{color:var(--danger)}
+    .notice{margin-top:12px;color:var(--sub);font-size:11px;line-height:1.55}
+    .toast{
+      display:none;margin-top:10px;border-radius:11px;padding:9px 11px;
+      background:#202620;color:#fff;font-size:12px
+    }
+    .toast.show{display:block}
+    @media(max-width:460px){
+      .app{padding-left:11px;padding-right:11px}
+      .add{grid-template-columns:1fr 100px}
+      .add-btn{grid-column:1/-1}
+    }
+    @media(prefers-color-scheme:dark){
+      :root{
+        --bg:#111512;--card:#181d19;--text:#f2f5f2;--sub:#a6aea7;
+        --line:#2d352f;--accent:#77ad89;--accent-soft:#203127;--shadow:none
+      }
+      .food,.draw-btn,.add input,.add-btn,.tool-btn,.secondary{background:#1b211c}
+      .summary{border-color:#304638}
+    }
+    @media(prefers-reduced-motion:reduce){.food{transition:none}}
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <h1>今天吃什么</h1>
+  <p class="lead">午餐含主食｜加餐少量｜晚餐不安排主食。所有食材都在抽签池里，抽中的会高亮。</p>
+
+  <div class="hero-actions">
+    <button class="primary" id="drawDay" type="button">🎲 生成今天的搭配</button>
+    <button class="secondary" id="clear" type="button">清除结果</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" type="button" data-meal="lunch">午餐</button>
+    <button class="tab" type="button" data-meal="snack">加餐</button>
+    <button class="tab" type="button" data-meal="dinner">晚餐</button>
+  </div>
+
+  <div id="panels"></div>
+
+  <section class="tools">
+    <div class="tools-title">食材库管理</div>
+    <div class="tools-row">
+      <button class="tool-btn" id="exportBtn" type="button">导出备份</button>
+      <button class="tool-btn" id="importBtn" type="button">导入备份</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <button class="tool-btn danger" id="resetBtn" type="button">恢复默认食材</button>
+    </div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </section>
+
+  <div class="notice">
+    食材和修改会自动保存在这台设备的浏览器中。首次联网打开后，可离线使用。
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY = 'meal-picker-pwa-v1';
+  const defaults = {
+    lunch:{
+      "主蛋白":[["鸡胸肉","120–150g"],["去皮鸡腿肉","120–150g"],["牛腱","100–130g"],["瘦牛肉","100–130g"],["猪里脊 / 瘦猪肉","100–130g"],["鱼肉","150–200g"],["虾仁","150–180g"]],
+      "补充蛋白":[["不额外添加","—"],["鸡蛋","1个"],["豆腐","60–100g"]],
+      "蔬菜":[["绿叶菜","200–300g"],["西兰花 / 花椰菜","150–250g"],["黄瓜","150–250g"],["番茄","150–250g"],["冬瓜 / 丝瓜 / 西葫芦","200–300g"],["菌菇类","100–200g"],["洋葱 + 其他蔬菜","50–100g + 150g"]],
+      "主食":[["米饭","100–150g"],["土豆","150–200g"],["红薯 / 紫薯","120–180g"],["玉米","100–150g"],["南瓜","200–250g"],["荞麦面 / 全麦面","120–150g"],["全麦面包","50–70g"]]
+    },
+    snack:{
+      "加餐":[["低脂 / 脱脂牛奶","200–250ml"],["无糖酸奶","150–200g"],["无糖豆浆","250ml"],["鸡蛋","1个"],["坚果","10–15g"],["水果","150–200g"],["鸡蛋 + 牛奶","1个 + 150ml"]]
+    },
+    dinner:{
+      "主蛋白":[["鸡胸肉","120–150g"],["去皮鸡腿肉","120–150g"],["牛腱","100–130g"],["瘦牛肉","100–130g"],["猪里脊 / 瘦猪肉","100–130g"],["鱼肉","150–200g"],["虾仁","150–180g"]],
+      "补充蛋白":[["不额外添加","—"],["鸡蛋","1个"],["豆腐","60–100g"]],
+      "蔬菜":[["绿叶菜","200–300g"],["西兰花 / 花椰菜","150–250g"],["黄瓜","150–250g"],["番茄","150–250g"],["冬瓜 / 丝瓜 / 西葫芦","200–300g"],["菌菇类","100–200g"],["洋葱 + 其他蔬菜","50–100g + 150g"]]
+    }
+  };
+
+  const clone = obj => JSON.parse(JSON.stringify(obj));
+  let data = clone(defaults);
+  let selected = {lunch:{},snack:{},dinner:{}};
+  let active = 'lunch';
+  const labels = {lunch:'午餐', snack:'加餐', dinner:'晚餐'};
+
+  function load(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(saved && saved.data) data = saved.data;
+    }catch(e){}
+  }
+  function save(){
+    localStorage.setItem(KEY, JSON.stringify({data}));
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  }
+  function noteFor(cat, meal){
+    if(cat === '补充蛋白') return '主蛋白足量时也可能抽到“不额外添加”';
+    if(cat === '主食') return '午餐专属';
+    if(meal === 'snack') return '每天任选 1 项';
+    return '随机选 1 种';
+  }
+  function pick(meal, cat){
+    const arr = data[meal][cat];
+    if(!arr.length){ delete selected[meal][cat]; return; }
+    let idx = Math.floor(Math.random()*arr.length);
+    if(arr.length > 1 && selected[meal][cat] === idx){
+      idx = (idx + 1 + Math.floor(Math.random()*(arr.length-1))) % arr.length;
+    }
+    selected[meal][cat] = idx;
+  }
+  function drawMeal(meal){
+    Object.keys(data[meal]).forEach(cat => pick(meal, cat));
+  }
+  function resultHTML(meal){
+    const bits = [];
+    Object.keys(data[meal]).forEach(cat => {
+      const idx = selected[meal][cat];
+      const item = Number.isInteger(idx) ? data[meal][cat][idx] : null;
+      if(item && item[0] !== '不额外添加'){
+        bits.push(`${cat}：<strong>${esc(item[0])}</strong> ${esc(item[1])}`);
+      }
+    });
+    return `<div class="summary-title">${labels[meal]}推荐</div>` +
+      (bits.length ? bits.join('<br>') : '点击上方按钮开始随机搭配。');
+  }
+  function render(){
+    const panels = document.getElementById('panels');
+    panels.innerHTML = '';
+    Object.keys(data).forEach(meal => {
+      const panel = document.createElement('section');
+      panel.className = 'panel' + (meal === active ? ' active' : '');
+      panel.dataset.meal = meal;
+
+      const summary = document.createElement('div');
+      summary.className = 'summary';
+      summary.innerHTML = resultHTML(meal);
+      panel.appendChild(summary);
+
+      Object.keys(data[meal]).forEach(cat => {
+        const sec = document.createElement('div');
+        sec.className = 'section';
+        sec.innerHTML = `
+          <div class="section-head">
+            <div>
+              <div class="section-title">${esc(cat)}</div>
+              <div class="section-note">${esc(noteFor(cat, meal))}</div>
+            </div>
+            <button type="button" class="draw-btn" data-draw="${esc(meal)}|${esc(cat)}">🎲 随机</button>
+          </div>
+        `;
+
+        const pool = document.createElement('div');
+        pool.className = 'pool';
+        const arr = data[meal][cat];
+        if(!arr.length){
+          pool.innerHTML = '<div class="empty">暂无食材，请在下方添加。</div>';
+        } else {
+          arr.forEach((item, i) => {
+            const box = document.createElement('div');
+            box.className = 'food' + (selected[meal][cat] === i ? ' selected' : '');
+            box.innerHTML = `
+              <div class="food-name">${esc(item[0])}</div>
+              <div class="food-gram">${esc(item[1])}</div>
+              <button type="button" class="delete" data-delete="${esc(meal)}|${esc(cat)}|${i}" aria-label="删除 ${esc(item[0])}">×</button>
+            `;
+            pool.appendChild(box);
+          });
+        }
+        sec.appendChild(pool);
+
+        const form = document.createElement('form');
+        form.className = 'add';
+        form.dataset.meal = meal;
+        form.dataset.cat = cat;
+        form.innerHTML = `
+          <input name="food" maxlength="30" placeholder="新增食材">
+          <input name="gram" maxlength="20" placeholder="克重">
+          <button class="add-btn" type="submit">＋ 添加</button>
+        `;
+        sec.appendChild(form);
+        panel.appendChild(sec);
+      });
+      panels.appendChild(panel);
+    });
+    bindDynamic();
+    syncTabs();
+  }
+  function syncTabs(){
+    document.querySelectorAll('.tab').forEach(btn => {
+      const on = btn.dataset.meal === active;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.dataset.meal === active));
+  }
+  function bindDynamic(){
+    document.querySelectorAll('[data-draw]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [meal, cat] = btn.dataset.draw.split('|');
+        pick(meal, cat); render();
+      });
+    });
+    document.querySelectorAll('[data-delete]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [meal, cat, idxRaw] = btn.dataset.delete.split('|');
+        const idx = Number(idxRaw);
+        data[meal][cat].splice(idx, 1);
+        if(selected[meal][cat] === idx) delete selected[meal][cat];
+        else if(selected[meal][cat] > idx) selected[meal][cat]--;
+        save(); render();
+      });
+    });
+    document.querySelectorAll('.add').forEach(form => {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const food = form.elements.food.value.trim();
+        const gram = form.elements.gram.value.trim() || '自定义';
+        if(!food){ form.elements.food.focus(); return; }
+        data[form.dataset.meal][form.dataset.cat].push([food, gram]);
+        save(); render();
+      });
+    });
+  }
+
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  document.getElementById('drawDay').addEventListener('click', () => {
+    Object.keys(data).forEach(drawMeal);
+    render();
+  });
+  document.getElementById('clear').addEventListener('click', () => {
+    selected = {lunch:{},snack:{},dinner:{}};
+    render();
+  });
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      active = btn.dataset.meal; syncTabs();
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if(confirm('确定恢复默认食材吗？你自己添加和删除的内容会被重置。')){
+      data = clone(defaults);
+      selected = {lunch:{},snack:{},dinner:{}};
+      save(); render(); toast('已恢复默认食材');
+    }
+  });
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({data}, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '减脂食材库备份.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('importBtn').addEventListener('click', () => {
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    try{
+      const parsed = JSON.parse(await file.text());
+      if(!parsed.data || typeof parsed.data !== 'object') throw new Error('bad');
+      data = parsed.data;
+      selected = {lunch:{},snack:{},dinner:{}};
+      save(); render(); toast('食材库已导入');
+    }catch(err){
+      toast('导入失败：文件格式不正确');
+    }
+    e.target.value = '';
+  });
+
+  load();
+  render();
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
