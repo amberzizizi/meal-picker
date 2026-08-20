@@ -1,22 +1,28 @@
-减脂随机搭配 PWA
+减脂随机搭配 PWA v2
 
-文件：
-- index.html：主页面
-- manifest.webmanifest：PWA 配置
-- sw.js：离线缓存
-- icon-180.png / 192 / 512：主屏幕图标
+本版新增：
+1. 男性 / 女性份量切换（男性默认约增加 20–25%）
+2. 整体紧凑布局，同屏显示更多食材
+3. 午餐、加餐、晚餐全部同页显示
+4. 一键生成当天全部餐饮，并显示总结提示框
+5. 蔬菜每餐随机 2 种
+6. 午餐 / 晚餐避免同一种主蛋白
+7. 优先避开过去 3 天吃过的食材（候选不足时允许重复）
+8. “今天不想吃”临时排除模式（次日自动清空）
+9. 今日实际饮食记录
+10. 自动生成未来 7 天菜单
+11. 大致热量 / 蛋白质估算
+12. 数据结构保留未来接入减脂食谱的扩展空间
 
-部署要求：
-需要放在 HTTPS 网站上（或 localhost）才能完整启用 PWA / Service Worker。
-可部署到 GitHub Pages、Cloudflare Pages、Netlify、Vercel 等静态网站服务。
+更新 GitHub Pages：
+- 将本压缩包解压
+- 用其中 index.html、sw.js、manifest.webmanifest、3个 icon 文件覆盖 GitHub 仓库中的同名文件
+- 提交 Commit changes
+- 等待 GitHub Pages 自动部署
+- iPhone 已添加到主屏幕的 App 不需要重新添加
+- 在线打开一次后，新 Service Worker 会更新缓存；若仍显示旧版，可彻底关闭 App 后重新打开，或 Safari 打开网址刷新一次
 
-iPhone 安装：
-1. 用 Safari 打开部署后的网址
-2. 点击分享按钮
-3. 选择“添加到主屏幕”
-4. 点击“添加”
-之后会像独立 App 一样从主屏幕打开。
-
-数据：
-你新增/删除的食材会保存在当前设备 Safari 的 localStorage。
-页面中也支持“导出备份 / 导入备份”。
+注意：
+- 自定义食材会继续保存在 iPhone 浏览器本地。
+- 程序会尝试从旧版 localStorage 迁移自定义食材。
+- 自定义食材若未提供营养信息，将不计入热量/蛋白质合计。

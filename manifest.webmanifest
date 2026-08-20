@@ -1,7 +1,7 @@
 {
   "name": "减脂随机搭配",
   "short_name": "今天吃什么",
-  "description": "午餐、加餐、晚餐减脂食材随机搭配工具",
+  "description": "午餐、加餐、晚餐减脂食材随机搭配与饮食记录",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
