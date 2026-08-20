@@ -163,14 +163,14 @@ textarea{
 .week-day{font-weight:800}
 .note{font-size:10px;color:var(--sub);line-height:1.45;margin-top:8px}
 .feature-nav{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:9px 0
 }
 .feature-btn{
   border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;
   min-height:46px;text-align:left;color:var(--text);box-shadow:var(--shadow)
 }
-.feature-btn b{display:block;font-size:13px;margin-bottom:2px}
-.feature-btn span{display:block;font-size:10px;color:var(--sub)}
+.feature-btn b{display:block;font-size:12px;margin-bottom:2px}
+.feature-btn span{display:block;font-size:9px;color:var(--sub);line-height:1.3}
 .weight-form{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;align-items:end}
 .weight-field label{display:block;font-size:10px;color:var(--sub);margin:0 0 3px 2px}
 .weight-field input{
@@ -190,6 +190,45 @@ textarea{
 .adjust-note{
   margin-top:4px;font-size:9.5px;color:var(--sub);line-height:1.4
 }
+.review-intro{
+  display:flex;justify-content:space-between;gap:8px;align-items:flex-start;
+  background:var(--accent2);border:1px solid #d8e7dc;border-radius:12px;padding:9px 10px;margin-bottom:9px
+}
+.review-intro b{font-size:12px}
+.review-intro span{font-size:10px;color:var(--sub);line-height:1.4}
+.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.review-card{border:1px solid var(--line);background:#fbfcfa;border-radius:12px;padding:9px;min-width:0}
+.review-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.review-card h4{margin:0;font-size:12px}
+.review-status{flex:0 0 auto;border-radius:999px;padding:3px 7px;font-size:9px;font-weight:800;border:1px solid var(--line)}
+.review-status.good{background:var(--accent2);color:var(--accent);border-color:#cfe1d4}
+.review-status.watch{background:var(--warnbg);color:var(--warn);border-color:#ead3aa}
+.review-status.low{background:var(--dangerbg);color:var(--danger);border-color:#e8c3c3}
+.review-meta{font-size:9.5px;color:var(--sub);line-height:1.4}
+.review-advice{margin-top:8px;border-top:1px solid var(--line);padding-top:7px;font-size:10.5px;line-height:1.55}
+.review-advice b{color:var(--accent)}
+.health-form{display:grid;gap:10px}
+.lab-group{border-top:1px solid var(--line);padding-top:9px}
+.lab-group:first-child{border-top:0;padding-top:0}
+.lab-group h3{font-size:13px;margin:0 0 6px}
+.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.lab-field label{display:block;font-size:9.5px;color:var(--sub);margin:0 0 3px 2px}
+.lab-input-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
+.lab-input-wrap input{
+  width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fbfcfa;
+  color:var(--text);padding:8px 9px;min-height:40px;font-size:16px
+}
+.lab-unit{font-size:9px;color:var(--sub);white-space:nowrap}
+.lab-latest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.lab-card{background:var(--accent2);border:1px solid #d8e7dc;border-radius:11px;padding:8px}
+.lab-card small{display:block;color:var(--sub);font-size:8.5px;margin-bottom:2px}
+.lab-card b{font-size:13px}
+.lab-card span{display:block;font-size:8.5px;color:var(--sub);margin-top:2px}
+.lab-history{margin-top:9px}
+.lab-history-row{border-top:1px solid var(--line);padding:7px 0;font-size:10px;line-height:1.5}
+.lab-history-row:first-child{border-top:0}
+.lab-history-row b{display:block;margin-bottom:2px}
+.version{text-align:center;color:var(--sub);font-size:9px;margin-top:9px}
 .view{display:block}
 .view.hidden{display:none}
 .subpage{
@@ -232,9 +271,12 @@ textarea{
   .food .name{font-size:10.5px}
   .inline-tools{grid-template-columns:1fr}
   .record-grid{grid-template-columns:1fr 1fr}
+  .feature-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
   .feature-btn{padding:9px 8px}
   .feature-btn b{font-size:11.5px}
   .feature-btn span{font-size:9px}
+  .review-grid{grid-template-columns:1fr}
+  .lab-grid{grid-template-columns:1fr 1fr}
   .weight-form{grid-template-columns:1fr 1fr}
   .weight-form .weight-save{grid-column:1/-1}
   .week-row{grid-template-columns:46px 1fr 1fr;gap:5px}
@@ -246,7 +288,7 @@ textarea{
     --accent:#78ad8a;--accent2:#203229;--warnbg:#352c1f;--dangerbg:#382525;
     --selected:#5a430c;--selected-border:#f0b23b;--selected-text:#ffd86d;--shadow:none
   }
-  .food,.mini,.btn,.add-row input,.add-row button,textarea{background:#1b211c}
+  .food,.mini,.btn,.add-row input,.add-row button,textarea,.review-card,.lab-input-wrap input{background:#1b211c}
   .summary{border-color:#304638}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -289,11 +331,20 @@ textarea{
       <b>⚖️ 体重记录</b>
       <span>记录并查看体重趋势</span>
     </button>
+    <button type="button" class="feature-btn" data-open-view="reviewView">
+      <b>🌿 周营养复盘</b>
+      <span>每周看一次是否吃偏</span>
+    </button>
+    <button type="button" class="feature-btn" data-open-view="healthView">
+      <b>🩺 健康档案</b>
+      <span>记录常见血检指标</span>
+    </button>
   </div>
 
   <div class="note">
-    随机搭配会先选定食材，再在各食材原推荐范围内自动微调克重，使女性版食材热量尽量靠近 900–1100 kcal、男性版尽量靠近 1100–1300 kcal；另预留约 150 kcal 给烹调油、酱料和调味。热量和蛋白质均为粗略估算，自定义食材若未设置营养数据，不参与自动热量调节。
+    首页只保留每天最容易理解的热量和蛋白质；纤维、钙、铁、叶酸、维生素D和脂肪质量放到“周营养复盘”中统一查看。
   </div>
+  <div class="version">v6.0 · 数据保存在当前设备</div>
   </div>
 
   <div class="view hidden subpage" id="recordView">
@@ -362,6 +413,83 @@ textarea{
       <div class="weight-stats" id="weightStats"></div>
       <div class="weight-chart" id="weightChart"></div>
       <div class="weight-list" id="weightList"></div>
+    </div>
+  </div>
+
+  <div class="view hidden subpage" id="reviewView">
+    <div class="subhead">
+      <button type="button" class="back-btn" data-back>‹</button>
+      <div>
+        <h2>周营养复盘</h2>
+        <p>不看复杂数字，只看长期有没有吃偏</p>
+      </div>
+    </div>
+    <div class="subcontent">
+      <div class="review-intro">
+        <div>
+          <b>最近7天饮食健康度</b><br>
+          <span id="reviewCoverage">正在读取记录…</span>
+        </div>
+        <button class="mini" id="refreshReview" type="button">刷新</button>
+      </div>
+      <div class="review-grid" id="reviewGrid"></div>
+      <div class="review-advice" id="reviewAdvice"></div>
+      <div class="note">
+        复盘依据是你最近7天“生成过的菜单”，用食物种类和出现频率做简化判断，不替代营养化验或医生评估。
+      </div>
+    </div>
+  </div>
+
+  <div class="view hidden subpage" id="healthView">
+    <div class="subhead">
+      <button type="button" class="back-btn" data-back>‹</button>
+      <div>
+        <h2>健康档案</h2>
+        <p>记录体检/血检中的常见重点指标</p>
+      </div>
+    </div>
+    <div class="subcontent">
+      <form class="health-form" id="labForm">
+        <div class="weight-field">
+          <label>检测日期</label>
+          <input id="labDate" type="date" required>
+        </div>
+
+        <div class="lab-group">
+          <h3>血脂</h3>
+          <div class="lab-grid">
+            <div class="lab-field"><label>总胆固醇 TC</label><div class="lab-input-wrap"><input id="labTC" type="number" step="0.01" min="0" placeholder="可不填"><span class="lab-unit">mmol/L</span></div></div>
+            <div class="lab-field"><label>低密度脂蛋白 LDL-C</label><div class="lab-input-wrap"><input id="labLDL" type="number" step="0.01" min="0" placeholder="可不填"><span class="lab-unit">mmol/L</span></div></div>
+            <div class="lab-field"><label>高密度脂蛋白 HDL-C</label><div class="lab-input-wrap"><input id="labHDL" type="number" step="0.01" min="0" placeholder="可不填"><span class="lab-unit">mmol/L</span></div></div>
+            <div class="lab-field"><label>甘油三酯 TG</label><div class="lab-input-wrap"><input id="labTG" type="number" step="0.01" min="0" placeholder="可不填"><span class="lab-unit">mmol/L</span></div></div>
+          </div>
+        </div>
+
+        <div class="lab-group">
+          <h3>血糖</h3>
+          <div class="lab-grid">
+            <div class="lab-field"><label>空腹血糖</label><div class="lab-input-wrap"><input id="labGlucose" type="number" step="0.01" min="0" placeholder="可不填"><span class="lab-unit">mmol/L</span></div></div>
+            <div class="lab-field"><label>糖化血红蛋白 HbA1c</label><div class="lab-input-wrap"><input id="labA1c" type="number" step="0.1" min="0" placeholder="可不填"><span class="lab-unit">%</span></div></div>
+          </div>
+        </div>
+
+        <div class="lab-group">
+          <h3>营养 / 造血</h3>
+          <div class="lab-grid">
+            <div class="lab-field"><label>血红蛋白 Hb</label><div class="lab-input-wrap"><input id="labHb" type="number" step="1" min="0" placeholder="可不填"><span class="lab-unit">g/L</span></div></div>
+            <div class="lab-field"><label>铁蛋白 Ferritin</label><div class="lab-input-wrap"><input id="labFerritin" type="number" step="0.1" min="0" placeholder="可不填"><span class="lab-unit">ng/mL</span></div></div>
+            <div class="lab-field"><label>25-OH 维生素D</label><div class="lab-input-wrap"><input id="labVitD" type="number" step="0.1" min="0" placeholder="可不填"><span class="lab-unit">ng/mL</span></div></div>
+          </div>
+        </div>
+
+        <button class="btn primary" type="submit">保存本次检测</button>
+      </form>
+
+      <div class="lab-latest" id="labLatest"></div>
+      <div class="lab-history" id="labHistory"></div>
+      <div class="note">
+        这里只做“记录和趋势查看”，不自动判断正常/异常。不同实验室参考范围可能不同，请以检验单标注及医生意见为准。
+      </div>
     </div>
   </div>
 
@@ -440,6 +568,7 @@ let state={
   history:{},
   records:{},
   weights:{},
+  labs:{},
   adjustments:{},
   weekPlan:null
 };
@@ -493,6 +622,10 @@ function load(){
       if(old){ migrateOld(old); save(); }
     }
   }catch(e){}
+  state.weights=state.weights||{};
+  state.labs=state.labs||{};
+  state.records=state.records||{};
+  state.history=state.history||{};
   normalizeToday();
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
@@ -1058,6 +1191,108 @@ function renderWeek(){
 
 
 
+
+function recentHistoryDays(days=7){
+  const rows=[];
+  for(let i=0;i<days;i++){
+    const date=dateAdd(todayKey(),-i);
+    const h=state.history?.[date];
+    if(!h) continue;
+    const items=Object.values(h).flat().map(x=>({cat:x.cat,name:x.name}));
+    rows.push({date,items});
+  }
+  return rows;
+}
+function hasName(items,patterns){
+  return items.some(x=>patterns.some(p=>x.name.includes(p)));
+}
+function countMatches(items,patterns){
+  return items.filter(x=>patterns.some(p=>x.name.includes(p))).length;
+}
+function weeklyHealthReview(){
+  const days=recentHistoryDays(7);
+  const n=days.length;
+  if(!n) return {days:0,items:[],advice:['这周还没有足够的菜单记录。每天生成一次菜单后，周复盘会逐渐变得更有意义。']};
+
+  let fiberDays=0,calciumDays=0,ironDays=0,folateDays=0,vitDDays=0;
+  let fishMeals=0,nutDays=0;
+
+  days.forEach(d=>{
+    const items=d.items;
+    const plantCount=items.filter(x =>
+      x.cat==='蔬菜' || x.cat==='主食' || x.name.includes('水果') || x.name.includes('坚果')
+    ).length;
+    if(plantCount>=5) fiberDays++;
+    if(hasName(items,['牛奶','酸奶','豆腐'])) calciumDays++;
+
+    const ironScore=
+      countMatches(items,['牛腱','瘦牛肉','猪里脊','瘦猪肉'])*2 +
+      countMatches(items,['绿叶菜','豆腐','鸡蛋']);
+    if(ironScore>=2) ironDays++;
+
+    if(hasName(items,['绿叶菜','西兰花','花椰菜','豆腐','水果'])) folateDays++;
+    if(hasName(items,['鱼肉','鸡蛋','牛奶'])) vitDDays++;
+
+    fishMeals += countMatches(items,['鱼肉']);
+    if(hasName(items,['坚果'])) nutDays++;
+  });
+
+  const rate=x=>n?x/n:0;
+  function status(value,good=.7,watch=.4){
+    if(value>=good) return {key:'good',label:'良好'};
+    if(value>=watch) return {key:'watch',label:'需关注'};
+    return {key:'low',label:'可优化'};
+  }
+
+  const fiber=status(rate(fiberDays),.7,.45);
+  const calcium=status(rate(calciumDays),.6,.3);
+  const iron=status(rate(ironDays),.6,.35);
+  const folate=status(rate(folateDays),.65,.35);
+  const vitD=vitDDays>=Math.max(3,Math.ceil(n*.6))
+    ? {key:'watch',label:'有来源'}
+    : {key:'low',label:'来源偏少'};
+  const fat=(fishMeals>=2 && nutDays>=2)
+    ? {key:'good',label:'良好'}
+    : (fishMeals>=1 || nutDays>=1)
+      ? {key:'watch',label:'一般'}
+      : {key:'low',label:'可优化'};
+
+  const items=[
+    {name:'膳食纤维',status:fiber,meta:`${fiberDays}/${n} 天植物性食物较丰富`,tip:'继续保持蔬菜、水果、薯类/全谷物的组合。'},
+    {name:'钙',status:calcium,meta:`${calciumDays}/${n} 天有奶/酸奶/豆腐来源`,tip:'若偏少，可增加牛奶、酸奶或豆腐。'},
+    {name:'铁',status:iron,meta:`${ironDays}/${n} 天有较明确含铁来源`,tip:'可轮换瘦红肉、鸡蛋、豆腐和绿叶菜。'},
+    {name:'叶酸',status:folate,meta:`${folateDays}/${n} 天有绿叶菜/豆类/水果来源`,tip:'优先保证深绿色蔬菜的出现频率。'},
+    {name:'维生素D',status:vitD,meta:`${vitDDays}/${n} 天有鱼/蛋/奶来源`,tip:'饮食通常较难完全满足，结合日晒和血检结果更有意义。'},
+    {name:'脂肪质量',status:fat,meta:`鱼类 ${fishMeals} 次 · 坚果 ${nutDays} 天`,tip:'重点看鱼类、坚果等优质脂肪来源，而不是追求“零脂肪”。'}
+  ];
+
+  const weak=items.filter(x=>x.status.key!=='good').slice(0,2);
+  const advice=weak.length
+    ? weak.map(x=>`${x.name}：${x.tip}`)
+    : ['本周整体搭配比较均衡，继续保持食物多样性即可。'];
+
+  return {days:n,items,advice};
+}
+function renderWeeklyReview(){
+  const r=weeklyHealthReview();
+  $('#reviewCoverage').textContent=r.days
+    ? `基于最近7天中的 ${r.days} 天菜单记录`
+    : '最近7天暂无可分析菜单';
+
+  const grid=$('#reviewGrid');
+  grid.innerHTML=r.days
+    ? r.items.map(x=>`<div class="review-card">
+        <div class="review-card-head">
+          <h4>${esc(x.name)}</h4>
+          <span class="review-status ${x.status.key}">${esc(x.status.label)}</span>
+        </div>
+        <div class="review-meta">${esc(x.meta)}<br>${esc(x.tip)}</div>
+      </div>`).join('')
+    : '<div class="record-empty">每天使用“一次生成今日全部”，系统就会积累复盘数据。</div>';
+
+  $('#reviewAdvice').innerHTML='<b>本周建议</b><br>'+r.advice.map(esc).join('<br>');
+}
+
 function sortedWeights(){
   return Object.entries(state.weights||{})
     .map(([date,weight])=>({date,weight:+weight}))
@@ -1129,6 +1364,72 @@ function renderWeight(){
   }));
 }
 
+
+const LAB_META={
+  TC:{label:'总胆固醇 TC',unit:'mmol/L'},
+  LDL:{label:'LDL-C',unit:'mmol/L'},
+  HDL:{label:'HDL-C',unit:'mmol/L'},
+  TG:{label:'甘油三酯 TG',unit:'mmol/L'},
+  Glucose:{label:'空腹血糖',unit:'mmol/L'},
+  A1c:{label:'HbA1c',unit:'%'},
+  Hb:{label:'血红蛋白 Hb',unit:'g/L'},
+  Ferritin:{label:'铁蛋白',unit:'ng/mL'},
+  VitD:{label:'25-OH 维生素D',unit:'ng/mL'}
+};
+function sortedLabDates(){
+  return Object.keys(state.labs||{}).sort();
+}
+function latestMetric(metric){
+  const dates=sortedLabDates().reverse();
+  for(const date of dates){
+    const v=state.labs[date]?.[metric];
+    if(v!==undefined && v!==null && v!=='') return {date,value:+v};
+  }
+  return null;
+}
+function previousMetric(metric,beforeDate){
+  const dates=sortedLabDates().filter(d=>d<beforeDate).reverse();
+  for(const date of dates){
+    const v=state.labs[date]?.[metric];
+    if(v!==undefined && v!==null && v!=='') return {date,value:+v};
+  }
+  return null;
+}
+function renderLabs(){
+  const date=$('#labDate');
+  if(date && !date.value) date.value=todayKey();
+
+  const cards=[];
+  Object.keys(LAB_META).forEach(metric=>{
+    const latest=latestMetric(metric);
+    if(!latest) return;
+    const prev=previousMetric(metric,latest.date);
+    const delta=prev ? latest.value-prev.value : null;
+    const decimals=metric==='Hb'?0:2;
+    const trend=delta===null ? '首次记录'
+      : Math.abs(delta)<0.0001 ? '与上次相同'
+      : `${delta>0?'↑':'↓'} ${Math.abs(delta).toFixed(decimals)} ${LAB_META[metric].unit}`;
+    cards.push(`<div class="lab-card">
+      <small>${esc(LAB_META[metric].label)}</small>
+      <b>${latest.value} ${esc(LAB_META[metric].unit)}</b>
+      <span>${esc(latest.date)} · ${esc(trend)}</span>
+    </div>`);
+  });
+  $('#labLatest').innerHTML=cards.length?cards.join(''):'<div class="record-empty">还没有血检记录。</div>';
+
+  const dates=sortedLabDates().reverse().slice(0,8);
+  $('#labHistory').innerHTML=dates.length
+    ? '<div class="panel-head"><h3>最近检测</h3><small>最多显示8次</small></div>'+
+      dates.map(date=>{
+        const r=state.labs[date];
+        const bits=Object.keys(LAB_META)
+          .filter(k=>r[k]!==undefined && r[k]!==null && r[k]!=='')
+          .map(k=>`${LAB_META[k].label} ${r[k]} ${LAB_META[k].unit}`);
+        return `<div class="lab-history-row"><b>${esc(date)}</b>${bits.map(esc).join(' · ')}</div>`;
+      }).join('')
+    : '';
+}
+
 function openView(id){
   $$('.view').forEach(v=>v.classList.add('hidden'));
   const target=$('#'+id);
@@ -1139,6 +1440,8 @@ function openView(id){
   }
   if(id==='weekView') renderWeek();
   if(id==='weightView') renderWeight();
+  if(id==='reviewView') renderWeeklyReview();
+  if(id==='healthView') renderLabs();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 $$('[data-open-view]').forEach(b=>b.addEventListener('click',()=>openView(b.dataset.openView)));
@@ -1173,6 +1476,50 @@ $('#historyBtn').addEventListener('click',()=>{
   const box=$('#recordHistory');
   box.classList.toggle('show');
   renderRecordHistory();
+});
+
+
+$('#refreshReview').addEventListener('click',()=>{
+  renderWeeklyReview();
+  toast('周营养复盘已刷新');
+});
+
+$('#labForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const date=$('#labDate').value;
+  if(!date){toast('请选择检测日期');return;}
+
+  const fields={
+    TC:$('#labTC').value,
+    LDL:$('#labLDL').value,
+    HDL:$('#labHDL').value,
+    TG:$('#labTG').value,
+    Glucose:$('#labGlucose').value,
+    A1c:$('#labA1c').value,
+    Hb:$('#labHb').value,
+    Ferritin:$('#labFerritin').value,
+    VitD:$('#labVitD').value
+  };
+
+  const clean={};
+  Object.entries(fields).forEach(([k,v])=>{
+    if(v!=='' && Number.isFinite(Number(v))) clean[k]=Number(v);
+  });
+  if(!Object.keys(clean).length){
+    toast('至少填写一个检测指标');
+    return;
+  }
+
+  state.labs[date]={...(state.labs[date]||{}),...clean};
+  save();
+
+  ['TC','LDL','HDL','TG','Glucose','A1c','Hb','Ferritin','VitD'].forEach(k=>{
+    const el=$('#lab'+k);
+    if(el) el.value='';
+  });
+
+  renderLabs();
+  toast('健康档案已保存');
 });
 
 $('#weightForm').addEventListener('submit',e=>{
