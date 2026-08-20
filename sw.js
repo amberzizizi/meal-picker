@@ -1,4 +1,4 @@
-const CACHE = 'meal-picker-v2-20260820';
+const CACHE = 'meal-picker-v3-20260820';
 const CORE = [
   './index.html',
   './manifest.webmanifest',

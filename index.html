@@ -51,13 +51,23 @@ h1{font-size:24px;margin:0 0 3px}
 .btn.mode.active{background:var(--warnbg);border-color:#e7c994;color:var(--warn)}
 .summary{
   display:none;background:var(--accent2);border:1px solid #d4e5d9;border-radius:13px;
-  padding:9px 11px;margin-bottom:9px;font-size:12px;line-height:1.5
+  padding:9px 11px;margin-bottom:9px;font-size:12px;line-height:1.45
 }
 .summary.show{display:block}
+.summary-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+.summary-status{font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.summary-status.low{color:var(--warn);background:var(--warnbg)}
+.summary-status.ok{color:var(--accent)}
+.summary-status.high{color:var(--danger);background:var(--dangerbg)}
 .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:5px}
 .summary-item{min-width:0}
-.summary-item b{display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
-.summary-total{margin-top:6px;font-weight:800}
+.summary-item>b{display:block;font-size:11px;color:var(--sub);margin-bottom:3px}
+.summary-line{display:flex;gap:5px;align-items:flex-start;border-top:1px solid rgba(120,130,122,.15);padding:3px 0}
+.summary-line:first-of-type{border-top:0}
+.summary-line .scat{flex:0 0 42px;color:var(--sub);font-size:10px}
+.summary-line .sfood{min-width:0;font-weight:700}
+.summary-total{margin-top:7px;padding-top:6px;border-top:1px solid rgba(120,130,122,.18);font-weight:800}
+.summary-extra{font-size:10px;color:var(--sub);font-weight:500;margin-top:2px}
 
 .meals{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}
 .meal{
@@ -119,13 +129,19 @@ h1{font-size:24px;margin:0 0 3px}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
 .panel h3{font-size:14px;margin:0}
 .panel small{color:var(--sub)}
-.record-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.record-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .record-box label{display:block;font-size:10px;color:var(--sub);margin:0 0 3px 2px}
 textarea{
   width:100%;resize:vertical;min-height:56px;max-height:130px;border:1px solid var(--line);
   border-radius:9px;background:#fbfcfa;color:var(--text);padding:7px;font-size:12px;line-height:1.4
 }
 .record-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.record-history{display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.record-history.show{display:block}
+.record-day{border-top:1px solid var(--line);padding:6px 0;font-size:10px;line-height:1.45}
+.record-day:first-child{border-top:0}
+.record-day b{display:inline-block;min-width:70px}
+.record-empty{font-size:10px;color:var(--sub)}
 .week{display:none;margin-top:7px}
 .week.show{display:block}
 .week-row{
@@ -158,7 +174,7 @@ textarea{
   .food{min-width:80px;max-width:128px;min-height:44px;padding:5px 6px}
   .food .name{font-size:10.5px}
   .inline-tools{grid-template-columns:1fr}
-  .record-grid{grid-template-columns:1fr}
+  .record-grid{grid-template-columns:1fr 1fr}
   .week-row{grid-template-columns:46px 1fr 1fr;gap:5px}
   .week-row .week-snack,.week-row .week-nutri{display:none}
 }
@@ -206,11 +222,14 @@ textarea{
         <div class="record-box"><label>午餐</label><textarea id="recordLunch" placeholder="记录实际吃的内容"></textarea></div>
         <div class="record-box"><label>加餐</label><textarea id="recordSnack" placeholder="记录实际吃的内容"></textarea></div>
         <div class="record-box"><label>晚餐</label><textarea id="recordDinner" placeholder="记录实际吃的内容"></textarea></div>
+        <div class="record-box"><label>额外吃了什么（非必填）</label><textarea id="recordExtra" placeholder="例如：水果、咖啡、零食等"></textarea></div>
       </div>
       <div class="record-actions">
         <button class="mini" id="fillRecord" type="button">按推荐填入</button>
         <button class="mini" id="saveRecord" type="button">保存今日记录</button>
+        <button class="mini" id="historyBtn" type="button">最近7天记录</button>
       </div>
+      <div class="record-history" id="recordHistory"></div>
     </section>
 
     <section class="panel">
@@ -224,7 +243,7 @@ textarea{
   </div>
 
   <div class="note">
-    热量和蛋白质为常见食材的粗略估算，实际会因品牌、部位、烹调方式和用油而变化。自定义食材若未设置营养数据，不计入营养合计。
+    随机搭配会尽量让女性版食材热量落在 900–1100 kcal，并另预留约 150 kcal 给烹调油、酱料和调味；男性版因份量更大，食材目标为 1100–1300 kcal。热量和蛋白质均为粗略估算，自定义食材若未设置营养数据，不计入营养合计。
   </div>
   <div class="toast" id="toast" aria-live="polite"></div>
 </div>
@@ -470,6 +489,36 @@ function mealText(meal,selection=state.selected,withPortion=true){
   return selectedItems(meal,selection).map(x=>`${x.item.name}${withPortion?' '+portion(x.item):''}`).join('、');
 }
 
+
+function targetRange(){
+  // 这里的目标仅指“食材本身”，不包含烹调油和调味料。
+  // 女性按用户当前减脂目标 900–1100 kcal；男性份量更大，目标相应提高。
+  return state.sex==='female' ? {min:900,max:1100,protein:75} : {min:1100,max:1300,protein:85};
+}
+function scoreSelection(sel){
+  const n=totalNutri(sel);
+  const t=targetRange();
+  let score=0;
+  if(n.kcal<t.min) score += (t.min-n.kcal)*3;
+  else if(n.kcal>t.max) score += (n.kcal-t.max)*3;
+  else score += Math.abs(n.kcal-((t.min+t.max)/2))*0.15;
+  if(n.protein<t.protein) score += (t.protein-n.protein)*8;
+  return {score,kcal:n.kcal,protein:n.protein};
+}
+function optimizedDay(refDate=todayKey(),useTodayExclusions=true){
+  let best=null,bestMeta=null;
+  for(let i=0;i<80;i++){
+    const sel=generateDay(refDate,false,useTodayExclusions);
+    const meta=scoreSelection(sel);
+    if(!best || meta.score<bestMeta.score){
+      best=sel;bestMeta=meta;
+    }
+    const t=targetRange();
+    if(meta.kcal>=t.min && meta.kcal<=t.max && meta.protein>=t.protein) break;
+  }
+  return best;
+}
+
 function drawCategory(meal,cat){
   const count=cat==='蔬菜'?2:1;
   const blocked=new Set();
@@ -634,14 +683,36 @@ function renderSummary(){
   const any=['lunch','snack','dinner'].some(m=>selectedItems(m).length);
   if(!any){box.classList.remove('show');box.innerHTML='';return;}
   const total=totalNutri();
+  const t=targetRange();
+  let statusClass='ok',statusText='食材热量在目标范围';
+  if(total.kcal<1000){statusClass='low';statusText='今日摄入偏低';}
+  else if(total.kcal>t.max){statusClass='high';statusText='食材热量偏高';}
+
+  function mealLines(meal){
+    const lines=[];
+    Object.keys(state.selected[meal]||{}).forEach(cat=>{
+      const idxs=state.selected[meal][cat]||[];
+      idxs.forEach((idx,k)=>{
+        const it=state.data[meal]?.[cat]?.[idx];
+        if(!it || it.name==='不额外添加') return;
+        const label=(cat==='蔬菜' && idxs.length>1)?`蔬菜${k+1}`:cat;
+        lines.push(`<div class="summary-line"><span class="scat">${esc(label)}</span><span class="sfood">${esc(it.name)} ${esc(portion(it))}</span></div>`);
+      });
+    });
+    return lines.join('')||'<div class="summary-line"><span class="sfood">尚未生成</span></div>';
+  }
+
   box.classList.add('show');
-  box.innerHTML=`<b>今日搭配总结</b>
+  box.innerHTML=`<div class="summary-head"><b>今日搭配总结</b><span class="summary-status ${statusClass}">${statusText}</span></div>
     <div class="summary-grid">
-      <div class="summary-item"><b>午餐</b>${esc(mealText('lunch')||'尚未生成')}</div>
-      <div class="summary-item"><b>加餐</b>${esc(mealText('snack')||'尚未生成')}</div>
-      <div class="summary-item"><b>晚餐</b>${esc(mealText('dinner')||'尚未生成')}</div>
+      <div class="summary-item"><b>午餐</b>${mealLines('lunch')}</div>
+      <div class="summary-item"><b>加餐</b>${mealLines('snack')}</div>
+      <div class="summary-item"><b>晚餐</b>${mealLines('dinner')}</div>
     </div>
-    <div class="summary-total">全天约 ${Math.round(total.kcal)} kcal · 蛋白质 ${total.protein.toFixed(0)}g</div>`;
+    <div class="summary-total">
+      食材约 ${Math.round(total.kcal)} kcal · 蛋白质 ${total.protein.toFixed(0)}g
+      <div class="summary-extra">另预留烹调油、酱料及调味约 150 kcal → 实际全天约 ${Math.round(total.kcal+150)} kcal（粗略估算）</div>
+    </div>`;
 }
 function bindDynamic(){
   $$('[data-draw-cat]').forEach(b=>b.addEventListener('click',e=>{
@@ -676,9 +747,12 @@ function saveRecord(){
     lunch:$('#recordLunch').value.trim(),
     snack:$('#recordSnack').value.trim(),
     dinner:$('#recordDinner').value.trim(),
+    extra:$('#recordExtra').value.trim(),
     savedAt:new Date().toISOString()
   };
-  save();toast('今日饮食记录已保存');
+  save();
+  renderRecordHistory();
+  toast('今日饮食记录已保存');
 }
 function loadRecordFields(){
   const r=state.records[todayKey()]||{};
@@ -687,6 +761,24 @@ function loadRecordFields(){
   $('#recordLunch').value=r.lunch||'';
   $('#recordSnack').value=r.snack||'';
   $('#recordDinner').value=r.dinner||'';
+  $('#recordExtra').value=r.extra||'';
+}
+function renderRecordHistory(){
+  const box=$('#recordHistory');
+  if(!box.classList.contains('show')) return;
+  const rows=[];
+  for(let i=0;i<7;i++){
+    const key=dateAdd(todayKey(),-i);
+    const r=state.records[key];
+    if(!r) continue;
+    const parts=[];
+    if(r.lunch) parts.push(`午：${esc(r.lunch)}`);
+    if(r.snack) parts.push(`加：${esc(r.snack)}`);
+    if(r.dinner) parts.push(`晚：${esc(r.dinner)}`);
+    if(r.extra) parts.push(`额外：${esc(r.extra)}`);
+    rows.push(`<div class="record-day"><b>${esc(dayLabel(key))}</b>${parts.join('<br>')}</div>`);
+  }
+  box.innerHTML=rows.length?rows.join(''):'<div class="record-empty">最近7天还没有保存的饮食记录。</div>';
 }
 
 function generateWeek(){
@@ -696,7 +788,7 @@ function generateWeek(){
   let date=todayKey();
 
   for(let i=0;i<7;i++){
-    const sel=generateDay(date,false,i===0);
+    const sel=optimizedDay(date,i===0);
     storeHistory(date,sel);
     const total=totalNutri(sel);
     plans.push({
@@ -730,7 +822,13 @@ function renderWeek(){
 }
 
 $('#drawDay').addEventListener('click',()=>{
-  generateDay(todayKey(),true,true);render();toast('今日搭配已生成');
+  const sel=optimizedDay(todayKey(),true);
+  state.selected=sel;
+  storeHistory(todayKey(),sel);
+  state.weekPlan=null;
+  save();
+  render();
+  toast('今日搭配已生成');
 });
 $('#excludeMode').addEventListener('click',()=>{
   excludeMode=!excludeMode;if(excludeMode) editMode=false;render();
@@ -746,6 +844,11 @@ $$('[data-sex]').forEach(b=>b.addEventListener('click',()=>{
 }));
 $('#fillRecord').addEventListener('click',fillRecord);
 $('#saveRecord').addEventListener('click',saveRecord);
+$('#historyBtn').addEventListener('click',()=>{
+  const box=$('#recordHistory');
+  box.classList.toggle('show');
+  renderRecordHistory();
+});
 $('#weekBtn').addEventListener('click',generateWeek);
 
 load();
