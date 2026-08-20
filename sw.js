@@ -1,4 +1,4 @@
-const CACHE = 'grassfed-life-v1-0-20260820';
+const CACHE = 'grassfed-life-v1-1-20260820';
 const CORE = [
   './index.html',
   './manifest.webmanifest',

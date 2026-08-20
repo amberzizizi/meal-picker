@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="草饲生活">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>草饲生活记录器</title>
+<title>草饲生活记录器 V1.1</title>
 <style>
 :root{
   --bg:#f4f6f1;--card:#fff;--text:#20251f;--sub:#747b74;--line:#e2e7e2;
@@ -168,6 +168,35 @@ textarea{
   border-radius:9px;background:#fbfcfa;color:var(--text);padding:7px;font-size:12px;line-height:1.4
 }
 .record-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+
+.diet-tools{
+  display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)
+}
+.diet-history-wrap{margin-top:9px}
+.diet-filter{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.diet-filter button{
+  border:1px solid var(--line);background:var(--card);color:var(--text);
+  border-radius:999px;padding:5px 9px;font-size:10px;min-height:30px
+}
+.diet-filter button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.diet-history-list{display:grid;gap:7px}
+.diet-day{border:1px solid var(--line);border-radius:11px;background:#fbfcfa;padding:8px}
+.diet-day-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.diet-day-head b{font-size:11px}
+.diet-day-head span{font-size:9px;color:var(--sub)}
+.diet-row{
+  display:grid;grid-template-columns:42px minmax(0,1fr);gap:5px;
+  border-top:1px solid var(--line);padding:4px 0;font-size:10px;line-height:1.4
+}
+.diet-row:first-of-type{border-top:0}
+.diet-row .label{color:var(--sub)}
+.diet-row .value{min-width:0;overflow-wrap:anywhere}
+.diet-empty{
+  color:var(--sub);font-size:10px;padding:10px;border:1px dashed var(--line);
+  border-radius:10px;text-align:center
+}
+.export-note{font-size:9px;color:var(--sub);margin-top:5px;line-height:1.4}
+
 .record-history{display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
 .record-history.show{display:block}
 .record-day{border-top:1px solid var(--line);padding:6px 0;font-size:10px;line-height:1.45}
@@ -325,7 +354,7 @@ textarea{
     --accent:#78ad8a;--accent2:#203229;--warnbg:#352c1f;--dangerbg:#382525;
     --selected:#5a430c;--selected-border:#f0b23b;--selected-text:#ffd86d;--shadow:none
   }
-  .food,.mini,.btn,.add-row input,.add-row button,textarea,.review-card,.lab-input-wrap input{background:#1b211c}
+  .food,.mini,.btn,.add-row input,.add-row button,textarea,.review-card,.lab-input-wrap input,.diet-day,.diet-filter button{background:#1b211c}
   .summary{border-color:#304638}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -381,7 +410,7 @@ textarea{
   <div class="note">
     首页只保留每天最容易理解的热量和蛋白质；纤维、钙、铁、叶酸、维生素D和脂肪质量放到“周营养复盘”中统一查看。
   </div>
-  <div class="version">V1.0 · 数据保存在当前设备</div>
+  <div class="version">V1.1 · 数据保存在当前设备</div>
   </div>
 
   <div class="view hidden subpage" id="recordView">
@@ -402,9 +431,23 @@ textarea{
       <div class="record-actions">
         <button class="mini" id="fillRecord" type="button">按推荐填入</button>
         <button class="mini" id="saveRecord" type="button">保存今日记录</button>
-        <button class="mini" id="historyBtn" type="button">最近7天记录</button>
       </div>
-      <div class="record-history" id="recordHistory"></div>
+
+      <div class="diet-tools">
+        <button class="mini" id="historyBtn" type="button">📖 查看饮食历史</button>
+        <button class="mini" id="exportCsvBtn" type="button">⬇️ 导出 CSV</button>
+        <button class="mini" id="exportJsonBtn" type="button">备份 JSON</button>
+      </div>
+
+      <div class="diet-history-wrap record-history" id="recordHistory">
+        <div class="diet-filter">
+          <button type="button" data-diet-range="7" class="active">最近7天</button>
+          <button type="button" data-diet-range="30">最近30天</button>
+          <button type="button" data-diet-range="all">全部</button>
+        </div>
+        <div class="diet-history-list" id="dietHistoryList"></div>
+        <div class="export-note">CSV 适合用 Excel / Numbers 查看；JSON 用于完整备份，后续可继续加入恢复功能。</div>
+      </div>
     </div>
   </div>
 
@@ -1168,22 +1211,92 @@ function loadRecordFields(){
   $('#recordDinner').value=r.dinner||'';
   $('#recordExtra').value=r.extra||'';
 }
+let dietHistoryRange='7';
+
+function recordDatesSorted(){
+  return Object.keys(state.records||{}).sort().reverse();
+}
 function renderRecordHistory(){
   const box=$('#recordHistory');
-  if(!box.classList.contains('show')) return;
-  const rows=[];
-  for(let i=0;i<7;i++){
-    const key=dateAdd(todayKey(),-i);
-    const r=state.records[key];
-    if(!r) continue;
-    const parts=[];
-    if(r.lunch) parts.push(`午：${esc(r.lunch)}`);
-    if(r.snack) parts.push(`加：${esc(r.snack)}`);
-    if(r.dinner) parts.push(`晚：${esc(r.dinner)}`);
-    if(r.extra) parts.push(`额外：${esc(r.extra)}`);
-    rows.push(`<div class="record-day"><b>${esc(dayLabel(key))}</b>${parts.join('<br>')}</div>`);
+  if(!box || !box.classList.contains('show')) return;
+
+  const list=$('#dietHistoryList');
+  let dates=recordDatesSorted();
+
+  if(dietHistoryRange!=='all'){
+    const days=Number(dietHistoryRange);
+    const cutoff=dateAdd(todayKey(),-(days-1));
+    dates=dates.filter(d=>d>=cutoff);
   }
-  box.innerHTML=rows.length?rows.join(''):'<div class="record-empty">最近7天还没有保存的饮食记录。</div>';
+
+  if(!dates.length){
+    list.innerHTML='<div class="diet-empty">这个时间范围内还没有保存的饮食记录。</div>';
+  }else{
+    list.innerHTML=dates.map(key=>{
+      const r=state.records[key]||{};
+      const rows=[];
+      if(r.lunch) rows.push(`<div class="diet-row"><div class="label">午餐</div><div class="value">${esc(r.lunch)}</div></div>`);
+      if(r.snack) rows.push(`<div class="diet-row"><div class="label">加餐</div><div class="value">${esc(r.snack)}</div></div>`);
+      if(r.dinner) rows.push(`<div class="diet-row"><div class="label">晚餐</div><div class="value">${esc(r.dinner)}</div></div>`);
+      if(r.extra) rows.push(`<div class="diet-row"><div class="label">额外</div><div class="value">${esc(r.extra)}</div></div>`);
+      if(!rows.length) rows.push('<div class="diet-row"><div class="value">已保存，但没有填写具体内容</div></div>');
+      return `<div class="diet-day">
+        <div class="diet-day-head"><b>${esc(dayLabel(key))}</b><span>${esc(key)}</span></div>
+        ${rows.join('')}
+      </div>`;
+    }).join('');
+  }
+
+  $$('[data-diet-range]').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.dietRange===dietHistoryRange);
+  });
+}
+function csvEscape(v){
+  const s=String(v??'').replace(/\r?\n/g,' ');
+  return `"${s.replace(/"/g,'""')}"`;
+}
+function exportDietCsv(){
+  const dates=Object.keys(state.records||{}).sort();
+  if(!dates.length){toast('还没有可导出的饮食记录');return;}
+
+  const rows=[['日期','午餐','加餐','晚餐','额外吃了什么']];
+  dates.forEach(date=>{
+    const r=state.records[date]||{};
+    rows.push([date,r.lunch||'',r.snack||'',r.dinner||'',r.extra||'']);
+  });
+
+  const csv='\ufeff'+rows.map(row=>row.map(csvEscape).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`草饲生活_饮食记录_${todayKey()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),500);
+  toast('饮食记录 CSV 已导出');
+}
+function exportDietJson(){
+  const dates=Object.keys(state.records||{});
+  if(!dates.length){toast('还没有可备份的饮食记录');return;}
+
+  const payload={
+    app:'草饲生活记录器',
+    version:'1.1',
+    exportedAt:new Date().toISOString(),
+    records:state.records
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`草饲生活_饮食记录备份_${todayKey()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),500);
+  toast('饮食记录 JSON 已备份');
 }
 
 function generateWeek(){
@@ -1512,8 +1625,15 @@ $('#saveRecord').addEventListener('click',saveRecord);
 $('#historyBtn').addEventListener('click',()=>{
   const box=$('#recordHistory');
   box.classList.toggle('show');
+  $('#historyBtn').textContent=box.classList.contains('show')?'📕 收起饮食历史':'📖 查看饮食历史';
   renderRecordHistory();
 });
+$$('[data-diet-range]').forEach(btn=>btn.addEventListener('click',()=>{
+  dietHistoryRange=btn.dataset.dietRange;
+  renderRecordHistory();
+}));
+$('#exportCsvBtn').addEventListener('click',exportDietCsv);
+$('#exportJsonBtn').addEventListener('click',exportDietJson);
 
 
 $('#refreshReview').addEventListener('click',()=>{
